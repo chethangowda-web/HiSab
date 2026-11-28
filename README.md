@@ -4,31 +4,31 @@
 
 A voice-first wage tracker for India's informal workers: construction workers, painters, domestic
 workers and daily-wage labourers. Many work on verbal agreements and memory, so days, advances and
-unpaid balances get forgotten or disputed. BoliHisab lets a worker simply *say* what happened, in
+unpaid balances get forgotten or disputed. BoliHisab lets a worker simply _say_ what happened, in
 **Kannada, Hindi, English or a mix**, and keeps a dated record they can show.
 
-Built for **Build for Bharat, Round 2** (theme: *Livelihoods and small business*).
+Built for **Build for Bharat, Round 2** (theme: _Livelihoods and small business_).
 
 > **Live demo:** https://chethangowda-web.github.io/HiSab/ (open in **Chrome** for voice)
 > No sign-up.
 
 ## What it does
 
-1. **Speak** — tap the big mic and say *"Aaj Ramesh ke site pe 700 rupaye kaam kiya"*.
+1. **Speak** — tap the big mic and say _"Aaj Ramesh ke site pe 700 rupaye kaam kiya"_.
 2. **Check** — the app shows what it understood as a large card (employer, amount, type, date) and
    reads it back. It also shows **"You said: …"** so a mis-hearing is easy to spot.
-3. **Confirm** — say *"haan"* or tap ✓. **Nothing is saved without a yes**, and an **Undo** bar follows.
-4. **Ask** — *"Ramesh ne kitna dena hai?"* and it answers out loud, in your language.
-5. **Prove** — open an employer's **Statement** and *Save as PDF* or share a summary on WhatsApp.
+3. **Confirm** — say _"haan"_ or tap ✓. **Nothing is saved without a yes**, and an **Undo** bar follows.
+4. **Ask** — _"Ramesh ne kitna dena hai?"_ and it answers out loud, in your language.
+5. **Prove** — open an employer's **Statement** and _Save as PDF_ or share a summary on WhatsApp.
 
 ### Made for daily use
 
-- **Remembers each employer's rate.** After the first time, *"aaj Ramesh ke yahan kaam kiya"* is enough:
+- **Remembers each employer's rate.** After the first time, _"aaj Ramesh ke yahan kaam kiya"_ is enough:
   it fills in Ramesh's usual ₹700 (labelled "usual rate", still confirmed).
-- **Several days in one sentence.** *"Ramesh ke yahan 3 din kaam kiya"* → three dated days, 3 × ₹700 = ₹2,100.
-- **Everything by voice.** *"Ramesh ka hisab dikhao"* opens the statement · *"Ramesh ko yaad dilao"* writes a
-  polite reminder in your language and opens WhatsApp (nothing is sent without a tap) · *"aakhri entry hatao"*
-  deletes the last entry after a yes · *"Ramesh ka rate 750 hai"* changes the rate after a yes.
+- **Several days in one sentence.** _"Ramesh ke yahan 3 din kaam kiya"_ → three dated days, 3 × ₹700 = ₹2,100.
+- **Everything by voice.** _"Ramesh ka hisab dikhao"_ opens the statement · _"Ramesh ko yaad dilao"_ writes a
+  polite reminder in your language and opens WhatsApp (nothing is sent without a tap) · _"aakhri entry hatao"_
+  deletes the last entry after a yes · _"Ramesh ka rate 750 hai"_ changes the rate after a yes.
 - **Voice proof.** Each spoken entry keeps a short clip of the worker's own voice, on the phone only.
   In a dispute, press ▶ on the entry and play back exactly what was said that day.
 - **Wispr Flow** transcribes the worker when the server has a key (strong on Hinglish and Indian accents,
@@ -78,7 +78,7 @@ phone's speech recognition for that sentence.
 ### Try it without a microphone
 
 1. Open the app and tap the mic.
-2. Tap **▶ Play sample**. It runs a scripted sentence through the *real* parser, dialogue and ledger:
+2. Tap **▶ Play sample**. It runs a scripted sentence through the _real_ parser, dialogue and ledger:
    record → confirm → ask the balance, in the current language.
 3. Switch language from the header (ಕ / हि / EN) and play it again.
 
@@ -134,9 +134,9 @@ Design docs: [PRD](docs/PRD.md) · [TRD](docs/TRD.md) · [Architecture](docs/ARC
 - "Employer confirms" is a tap on the worker's phone, not a separate employer app or login.
 - The app needs a connection to load the first time. There is no offline service worker yet.
 - The public GitHub Pages link has no server, so it uses phone speech, not Wispr Flow.
-- PDF export uses the browser's *Save as PDF* (so Kannada and Hindi text is shaped correctly).
+- PDF export uses the browser's _Save as PDF_ (so Kannada and Hindi text is shaped correctly).
 - Data lives only on one device: no sync or backup yet.
 
 ## Pilot goal
 
-A pilot with **500 workers in Bengaluru** is a *goal*, not something already achieved.
+A pilot with **500 workers in Bengaluru** is a _goal_, not something already achieved.
