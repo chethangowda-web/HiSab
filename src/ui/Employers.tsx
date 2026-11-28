@@ -4,7 +4,6 @@ import { daysWorked, totals } from '../domain/ledger';
 import { inr } from '../i18n/ui';
 import { useApp } from './AppContext';
 import Avatar from './Avatar';
-import CallEmployer from './CallEmployer';
 import EmptyState from './EmptyState';
 
 export default function Employers({ onStatement }: { onStatement: (employerId: string) => void }) {
@@ -75,7 +74,6 @@ export default function Employers({ onStatement }: { onStatement: (employerId: s
                 </button>
               )}
             </div>
-            <CallEmployer employer={emp} />
           </li>
         );
       })}
