@@ -114,6 +114,18 @@ describe('edge mode in Settings', () => {
     fireEvent.click(sw);
     await waitFor(async () => expect((await db.settings.get('edgeMode'))?.value).toBe(false));
   });
+
+  it('preserves 3-day split (3 x 700 = 2100 -> 2800 total) even when Smart helper is on', async () => {
+    await db.settings.put({ key: 'edgeMode', value: true });
+    vi.stubGlobal('fetch', modelSays({ kind: 'record', type: 'work', employerName: 'Ramesh', amount: null, hours: null, date: null, q: null, period: null }));
+    render(<App />);
+    await type('Aaj Ramesh ke site pe 700 rupaye kaam kiya');
+    expect(await screen.findByTestId('owed-total')).toHaveTextContent('₹700');
+
+    await type('Ramesh ke yahan 3 din kaam kiya');
+    await waitFor(async () => expect(await listEntries()).toHaveLength(4));
+    await waitFor(() => expect(screen.getByTestId('owed-total')).toHaveTextContent('₹2,800'));
+  });
 });
 
 describe('Wispr Dictate button removed', () => {

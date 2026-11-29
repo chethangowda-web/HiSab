@@ -1,6 +1,6 @@
 import type { Draft, EntryType, Intent, QueryKind } from '../domain/types';
 import { lastNDays } from '../domain/dates';
-import { allNumbers, moneyAmounts, resolveDate, tokenize } from './normalize';
+import { allNumbers, isPerDay, moneyAmounts, parseDays, resolveDate, tokenize } from './normalize';
 import { display, isNameToken, missingFields, parseUtterance, type ParseContext } from './ruleParser';
 
 /**
@@ -61,7 +61,7 @@ export function readRaw(x: unknown): RawParse | null {
 
 const AMOUNT_MAX = 100000;
 const guardAmount = (a: number | null, text: string): number | undefined =>
-  a !== null && Number.isInteger(a) && a > 0 && a < AMOUNT_MAX && allNumbers(text).includes(a) ? a : undefined;
+  a !== null && Number.isInteger(a) && a > 0 && a < AMOUNT_MAX && moneyAmounts(text).includes(a) ? a : undefined;
 
 const guardHours = (h: number | null, text: string): number | undefined =>
   h !== null && h > 0 && h <= 24 && allNumbers(text).includes(Math.round(h)) ? h : undefined;
@@ -99,9 +99,16 @@ function merge(rule: Intent, raw: RawParse, text: string, ctx: ParseContext): In
       const draft: Draft = { rawTranscript: text, lang: ctx.lang, date: resolveDate(text, ctx.today) ?? ctx.today };
       const fromModel = { type: raw.type ?? undefined, amount: guardAmount(raw.amount, text), hours: guardHours(raw.hours, text), employerName };
       // Rules win: the model only fills fields the rules left empty.
-      for (const k of ['type', 'amount', 'hours', 'employerName'] as const) {
-        const v = ruleDraft[k] ?? fromModel[k];
+      for (const k of ['type', 'amount', 'hours', 'employerName', 'days', 'perDay'] as const) {
+        const v = ruleDraft[k] ?? (k === 'days' || k === 'perDay' ? undefined : fromModel[k]);
         if (v !== undefined) (draft as Record<string, unknown>)[k] = v;
+      }
+      if (draft.days === undefined && (draft.type === undefined || draft.type === 'work')) {
+        const d = parseDays(text);
+        if (d) {
+          draft.days = d;
+          draft.perDay = isPerDay(text);
+        }
       }
       if (draft.amount !== undefined && !(Number.isInteger(draft.amount) && draft.amount > 0 && draft.amount < AMOUNT_MAX)) delete draft.amount;
       if (draft.type === undefined && draft.amount === undefined) return null;

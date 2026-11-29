@@ -43,7 +43,7 @@ export const HOUR_WORDS = new Set(
   ['hour', 'hours', 'hr', 'hrs', 'ghante', 'ghanta', 'ghantey', 'ghanton', 'ghantay', 'घंटे', 'घंटा', 'घण्टे', 'ಗಂಟೆ', 'ಗಂಟೆಗಳು', 'ಗಂಟೆಯ', 'gante', 'ganteyalli'].map(nfc),
 );
 export const DAY_WORDS = new Set(
-  ['day', 'days', 'din', 'दिन', 'ದಿನ', 'ದಿನಗಳು', 'ದಿನದ', 'dina'].map(nfc),
+  ['day', 'days', 'din', 'dino', 'dinon', 'दिन', 'दिनों', 'दिनो', 'ದಿನ', 'ದಿನಗಳು', 'ದಿನದ', 'dina', 'dinagalu'].map(nfc),
 );
 /** Words that may sit between a number and "hours" ("two extra hours"). */
 export const FILLERS = new Set(['extra', 'more', 'additional', 'ekstra', 'aur', 'और', 'ಹೆಚ್ಚುವರಿ', 'अतिरिक्त'].map(nfc));

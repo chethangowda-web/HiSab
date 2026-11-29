@@ -166,6 +166,14 @@ describe('hallucination guard', () => {
     const f = reply(record({}));
     expect(await parseWithFallback(NO_EMPLOYER, ctx, on(f as unknown as typeof fetch))).toEqual(parseUtterance(NO_EMPLOYER, ctx));
   });
+
+  it('preserves multi-day count (days) and ignores LLM amount=3 on "Ramesh ke yahan 3 din kaam kiya"', async () => {
+    const text = 'Ramesh ke yahan 3 din kaam kiya';
+    const f = reply(record({ type: 'work', employerName: 'Ramesh', amount: 3 }));
+    const d = draftOf(await parseWithFallback(text, { ...ctx, employers: ['Ramesh'] }, on(f as unknown as typeof fetch)));
+    expect(d).toMatchObject({ type: 'work', employerName: 'Ramesh', days: 3, perDay: false });
+    expect(d.amount).toBeUndefined();
+  });
 });
 
 describe('failures fall back to the rules', () => {
