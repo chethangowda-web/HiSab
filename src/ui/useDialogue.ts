@@ -231,7 +231,9 @@ export function useDialogue(): UseDialogue {
       }
 
       // Persist before speaking "Saved" so the words are true.
+      const uid = a.user?.id;
       let saves: Entry[] = r.saves ?? (r.save ? [r.save] : []);
+      if (uid) saves = saves.map((s) => ({ ...s, userId: uid }));
       if (saves.length && a.keepProof && pendingClip.current) {
         // One clip backs every day of a "3 din" sentence.
         const clipId = await saveClip(pendingClip.current.blob, pendingClip.current.durationMs);
@@ -240,7 +242,7 @@ export function useDialogue(): UseDialogue {
       if (saves.length) pendingClip.current = undefined;
       let changed = false;
       if (r.newEmployer) {
-        await db.employers.put(r.newEmployer);
+        await db.employers.put(uid ? { ...r.newEmployer, userId: uid } : r.newEmployer);
         changed = true;
       }
       if (r.updateEmployer) {
@@ -284,8 +286,9 @@ export function useDialogue(): UseDialogue {
         state.current = nextR.state;
         activePhase = nextR.state.phase;
         activeNeedTyping = nextR.needTyping;
-        const extraSaves: Entry[] = nextR.saves ?? (nextR.save ? [nextR.save] : []);
-        if (nextR.newEmployer) await db.employers.put(nextR.newEmployer);
+        let extraSaves: Entry[] = nextR.saves ?? (nextR.save ? [nextR.save] : []);
+        if (uid) extraSaves = extraSaves.map((s) => ({ ...s, userId: uid }));
+        if (nextR.newEmployer) await db.employers.put(uid ? { ...nextR.newEmployer, userId: uid } : nextR.newEmployer);
         if (nextR.updateEmployer) await db.employers.update(nextR.updateEmployer.id, { dailyRate: nextR.updateEmployer.dailyRate });
         if (extraSaves.length) {
           await db.entries.bulkPut(extraSaves);

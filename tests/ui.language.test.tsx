@@ -27,12 +27,15 @@ vi.mock('../src/voice/speechOutput', () => ({
 
 import App from '../src/App';
 import { db } from '../src/db/db';
+import { signInOrCreateUser } from '../src/db/auth';
 
 beforeEach(async () => {
   await db.entries.clear();
   await db.employers.clear();
   await db.settings.clear();
   await db.clips.clear();
+  await db.users.clear();
+  await signInOrCreateUser({ name: 'Worker' });
   Object.assign(h, { transcripts: [], spoken: [], wispr: true });
 });
 
@@ -49,7 +52,7 @@ describe('replying in the language that was spoken', () => {
     await tapMic();
     await waitFor(() => expect(h.spoken.length).toBeGreaterThan(0));
     expect(h.spoken[0].lang).toBe('hi-IN');
-    expect(h.spoken[0].text).toBe(messages('hi-IN').saved);
+    expect(h.spoken[0].text).toBe(messages('hi-IN').savedDetail('work', 'रमेश', 700, 1));
     await waitFor(async () => expect((await db.settings.get('language'))?.value).toBe('hi-IN'));
     expect(await screen.findByRole('button', { name: 'Language: हिन्दी' })).toHaveAttribute('aria-pressed', 'true');
   });

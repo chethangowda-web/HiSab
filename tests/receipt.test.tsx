@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { buildExportBackup, buildReceiptPayload, decodeReceipt, encodeReceipt } from '../src/domain/receipt';
 import { addEntry, db, listEntries } from '../src/db/db';
+import { signInOrCreateUser } from '../src/db/auth';
 import { localISODate } from '../src/domain/dates';
 import type { Employer, Entry } from '../src/domain/types';
 import App from '../src/App';
@@ -12,6 +13,8 @@ beforeEach(async () => {
   await db.entries.clear();
   await db.employers.clear();
   await db.settings.clear();
+  await db.users.clear();
+  await signInOrCreateUser({ name: 'Worker' });
 });
 
 describe('Trust Receipt & JSON export', () => {

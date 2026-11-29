@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import App from '../src/App';
 import { db, listEntries } from '../src/db/db';
+import { signInOrCreateUser } from '../src/db/auth';
 
 const NO_EMPLOYER = 'kitchen ramesh 700 worked today';
 
@@ -16,6 +17,8 @@ beforeEach(async () => {
   await db.entries.clear();
   await db.employers.clear();
   await db.settings.clear();
+  await db.users.clear();
+  await signInOrCreateUser({ name: 'Worker' });
 });
 afterEach(() => vi.unstubAllGlobals());
 

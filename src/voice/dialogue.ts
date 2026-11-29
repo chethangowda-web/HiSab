@@ -269,7 +269,6 @@ function amountTrusted(d: Draft): boolean {
 
 function commit(state: DialogueState, ctx: DialogueCtx): StepResult {
   const m = messages(ctx.lang);
-  const cm = commandMessages(ctx.lang);
   const d = state.draft;
   if (!d || !d.type || d.amount === undefined || !d.employerName) return { state };
 
@@ -312,9 +311,10 @@ function commit(state: DialogueState, ctx: DialogueCtx): StepResult {
     lang: ctx.lang,
     createdAt: now + i,
   }));
+  const employerLabel = r.kind === 'existing' ? r.employer.name : r.name;
   return {
     state: { phase: 'SAVED', retries: 0 },
-    speak: saves.length > 1 ? cm.savedDays(saves.length) : m.saved,
+    speak: m.savedDetail(d.type, employerLabel, d.amount, saves.length),
     save: saves[0],
     saves,
     newEmployer,

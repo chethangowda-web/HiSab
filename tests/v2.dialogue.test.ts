@@ -178,11 +178,22 @@ describe('voice commands', () => {
 describe('languages', () => {
   // Names are matched within one script: "ರಮೇಶ್" does not match "Ramesh" (no transliteration yet).
   const kn: Partial<DialogueCtx> = { lang: 'kn-IN', employers: [{ id: 'r1', name: 'ರಮೇಶ್', dailyRate: 700 }] };
-  it('Kannada multi-day confirmation speech is in Kannada', () => {
+  it('Kannada multi-day confirmation speech is in Kannada and states days and total', () => {
     const [r] = run([heard('ರಮೇಶ್ ಅವರ ಬಳಿ ಮೂರು ದಿನ ಕೆಲಸ ಮಾಡಿದೆ')], makeCtx(kn));
     expect(r.saves).toHaveLength(3);
     expect(r.saves?.every((s) => s.amount === 700)).toBe(true);
     expect(r.speak).toMatch(/[ಀ-೿]/);
+    expect(r.speak).toContain('3');
+    expect(r.speak).toContain('2100');
+  });
+  it('Hindi and English save replies warmly include employer and amount', () => {
+    const [rEn] = run([heard('Aaj Ramesh ke yahan 700 rupaye kaam kiya')], makeCtx({ lang: 'en-IN' }));
+    expect(rEn.speak).toContain('Ramesh');
+    expect(rEn.speak).toContain('700');
+    const [rHi] = run([heard('आज रमेश के यहाँ 700 रुपये काम किया')], makeCtx({ lang: 'hi-IN', employers: [{ id: 'r1', name: 'रमेश' }] }));
+    expect(rHi.speak).toContain('रमेश');
+    expect(rHi.speak).toContain('700');
+    expect(rHi.speak).toMatch(/[ऀ-ॿ]/);
   });
   it('Hindi reminder message is in Hindi', () => {
     const employers: Employer[] = [{ id: 'r1', name: 'रमेश', dailyRate: 700 }];

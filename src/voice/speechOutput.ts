@@ -4,7 +4,8 @@ let sarvamTts: boolean | undefined;
 let current: HTMLAudioElement | null = null;
 
 async function ttsAvailable(): Promise<boolean> {
-  if (sarvamTts !== undefined) return sarvamTts;
+  if (sarvamTts === true) return true;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
   try {
     const res = await fetch('/api/voice-health');
     const data = res.ok ? ((await res.json()) as { sarvamTts?: unknown }) : null;

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import App from '../src/App';
 import { db, listEntries } from '../src/db/db';
+import { signInOrCreateUser } from '../src/db/auth';
 import { seedSampleLedger } from '../src/db/seed';
 
 const w = window as unknown as Record<string, unknown>;
@@ -38,6 +39,8 @@ beforeEach(async () => {
   await db.entries.clear();
   await db.employers.clear();
   await db.settings.clear();
+  await db.users.clear();
+  await signInOrCreateUser({ name: 'Worker' });
   MockRecognition.queue = [];
   MockRecognition.starts = 0;
   MockRecognition.denied = false;

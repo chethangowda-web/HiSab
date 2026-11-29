@@ -99,6 +99,26 @@ export interface UiText {
   wisprFallback: string;
   browserSpeech: string;
   edgeSarvamOk: string;
+  loginTitle: string;
+  loginSub: string;
+  savedAccountsTitle: string;
+  newAccountTitle: string;
+  phoneOptional: string;
+  pinOptional: string;
+  pinPlaceholder: string;
+  enterPinPrompt: string;
+  openKhataBtn: string;
+  switchAccount: string;
+  logoutBtn: string;
+  accountTitle: string;
+  pinLockedLabel: string;
+  pinNoneLabel: string;
+  setPinLabel: string;
+  pinSavedNotice: string;
+  loginErrName: string;
+  loginErrInvalidPin: string;
+  loginErrPinRequired: string;
+  loginErrWrongPin: string;
 }
 
 const en: UiText = {
@@ -199,6 +219,26 @@ const en: UiText = {
   wisprFallback: 'Wispr Flow did not answer. Please say it again.',
   browserSpeech: 'Phone speech recognition',
   edgeSarvamOk: 'Connected to Sarvam 105B.',
+  loginTitle: 'Sign in to your Khata',
+  loginSub: 'Each worker gets their own private ledger, saved safely on this phone.',
+  savedAccountsTitle: 'Saved accounts on this phone',
+  newAccountTitle: 'Sign in or create account',
+  phoneOptional: 'Phone number (optional)',
+  pinOptional: '4-digit PIN (optional)',
+  pinPlaceholder: 'e.g. 1234',
+  enterPinPrompt: 'Enter 4-digit PIN',
+  openKhataBtn: 'Open My Khata',
+  switchAccount: 'Switch account',
+  logoutBtn: 'Log out',
+  accountTitle: 'Account',
+  pinLockedLabel: '4-digit PIN active',
+  pinNoneLabel: 'No PIN set (1-tap login)',
+  setPinLabel: 'Update 4-digit PIN (blank to remove)',
+  pinSavedNotice: 'PIN updated',
+  loginErrName: 'Please enter your name to continue.',
+  loginErrInvalidPin: 'PIN must be exactly 4 digits (e.g. 1234).',
+  loginErrPinRequired: 'This account is PIN-locked. Enter your 4-digit PIN.',
+  loginErrWrongPin: 'Wrong PIN. Please check and try again.',
 };
 
 const hi: UiText = {
@@ -299,6 +339,26 @@ const hi: UiText = {
   wisprFallback: 'Wispr Flow से जवाब नहीं आया। कृपया फिर से बोलिए।',
   browserSpeech: 'फ़ोन की आवाज़ पहचान',
   edgeSarvamOk: 'Sarvam 105B से जुड़ा है।',
+  loginTitle: 'अपने खाते में साइन इन करें',
+  loginSub: 'हर मज़दूर का अपना अलग हिसाब, इसी फ़ोन पर सुरक्षित।',
+  savedAccountsTitle: 'इस फ़ोन में सेव किए गए खाते',
+  newAccountTitle: 'साइन इन या नया खाता बनाएँ',
+  phoneOptional: 'फ़ोन नंबर (वैकल्पिक)',
+  pinOptional: '4 अंकों का पिन (वैकल्पिक)',
+  pinPlaceholder: 'जैसे 1234',
+  enterPinPrompt: '4 अंकों का पिन लिखें',
+  openKhataBtn: 'मेरा खाता खोलें',
+  switchAccount: 'खाता बदलें',
+  logoutBtn: 'लॉग आउट',
+  accountTitle: 'खाता',
+  pinLockedLabel: '4 अंकों का पिन लगा है',
+  pinNoneLabel: 'कोई पिन नहीं (1-टैप लॉगिन)',
+  setPinLabel: '4 अंकों का पिन बदलें (हटाने के लिए खाली छोड़ें)',
+  pinSavedNotice: 'पिन अपडेट हो गया',
+  loginErrName: 'आगे बढ़ने के लिए अपना नाम लिखें।',
+  loginErrInvalidPin: 'पिन ठीक 4 अंकों का होना चाहिए (जैसे 1234)।',
+  loginErrPinRequired: 'इस खाते पर पिन लगा है। अपना 4 अंकों का पिन डालें।',
+  loginErrWrongPin: 'पिन गलत है। कृपया दोबारा जाँचें।',
 };
 
 const kn: UiText = {
@@ -399,6 +459,26 @@ const kn: UiText = {
   wisprFallback: 'Wispr Flow ಉತ್ತರಿಸಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ.',
   browserSpeech: 'ಫೋನ್‌ನ ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ',
   edgeSarvamOk: 'Sarvam 105B ಗೆ ಸಂಪರ್ಕವಾಗಿದೆ.',
+  loginTitle: 'ನಿಮ್ಮ ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ',
+  loginSub: 'ಪ್ರತಿ ಕೆಲಸಗಾರರಿಗೂ ತಮ್ಮದೇ ಪ್ರತ್ಯೇಕ ಲೆಕ್ಕ, ಇದೇ ಫೋನ್‌ನಲ್ಲಿ ಸುರಕ್ಷಿತವಾಗಿರುತ್ತದೆ.',
+  savedAccountsTitle: 'ಈ ಫೋನ್‌ನಲ್ಲಿರುವ ಖಾತೆಗಳು',
+  newAccountTitle: 'ಸೈನ್ ಇನ್ ಅಥವಾ ಹೊಸ ಖಾತೆ ತೆರೆಯಿರಿ',
+  phoneOptional: 'ಫೋನ್ ಸಂಖ್ಯೆ (ಐಚ್ಛಿಕ)',
+  pinOptional: '4 ಅಂಕಿಯ ಪಿನ್ (ಐಚ್ಛಿಕ)',
+  pinPlaceholder: 'ಉದಾ: 1234',
+  enterPinPrompt: '4 ಅಂಕಿಯ ಪಿನ್ ನಮೂದಿಸಿ',
+  openKhataBtn: 'ನನ್ನ ಖಾತೆ ತೆರೆಯಿರಿ',
+  switchAccount: 'ಖಾತೆ ಬದಲಿಸಿ',
+  logoutBtn: 'ಲಾಗ್ ಔಟ್',
+  accountTitle: 'ಖಾತೆ',
+  pinLockedLabel: '4 ಅಂಕಿಯ ಪಿನ್ ಸಕ್ರಿಯವಾಗಿದೆ',
+  pinNoneLabel: 'ಪಿನ್ ಇಲ್ಲ (1-ಟ್ಯಾಪ್ ಲಾಗಿನ್)',
+  setPinLabel: '4 ಅಂಕಿಯ ಪಿನ್ ಬದಲಿಸಿ (ತೆಗೆಯಲು ಖಾಲಿ ಬಿಡಿ)',
+  pinSavedNotice: 'ಪಿನ್ ನವೀಕರಿಸಲಾಗಿದೆ',
+  loginErrName: 'ಮುಂದುವರಿಯಲು ದಯವಿಟ್ಟು ನಿಮ್ಮ ಹೆಸರನ್ನು ಬರೆಯಿರಿ.',
+  loginErrInvalidPin: 'ಪಿನ್ ಕಡ್ಡಾಯವಾಗಿ 4 ಅಂಕಿಗಳಿರಬೇಕು (ಉದಾ: 1234).',
+  loginErrPinRequired: 'ಈ ಖಾತೆಗೆ ಪಿನ್ ಇದೆ. ನಿಮ್ಮ 4 ಅಂಕಿಯ ಪಿನ್ ನಮೂದಿಸಿ.',
+  loginErrWrongPin: 'ತಪ್ಪು ಪಿನ್. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
 };
 
 const ALL: Record<Lang, UiText> = { 'en-IN': en, 'hi-IN': hi, 'kn-IN': kn };

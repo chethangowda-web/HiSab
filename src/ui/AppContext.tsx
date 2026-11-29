@@ -1,13 +1,30 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { Employer, Entry, Lang } from '../domain/types';
+import type { Employer, Entry, Lang, User } from '../domain/types';
 import { db, listEmployers, listEntries } from '../db/db';
+import {
+  adoptLegacyRecords,
+  getActiveUser,
+  listUsers,
+  loginUserById,
+  logoutUser,
+  setUserPin,
+  signInOrCreateUser,
+  type AuthResult,
+} from '../db/auth';
 import { detectLanguage, isLang, uiText, type UiText } from '../i18n/ui';
 
 interface AppState {
   lang: Lang;
   setLang(lang: Lang): void;
   t: UiText;
-  /** Only the rows for the current mode: real records, or demo records in demo mode. */
+  /** Currently signed-in worker profile, or null when on the login screen. */
+  user: User | null;
+  users: User[];
+  loginOrCreate(input: { name: string; phone?: string; pin?: string }): Promise<AuthResult>;
+  loginSavedUser(userId: string, pin?: string): Promise<AuthResult>;
+  logout(): Promise<void>;
+  updatePin(pin: string): Promise<{ ok: true; user: User } | { ok: false; error: 'invalid_pin' | 'not_found' }>;
+  /** Only the rows for the active user. */
   entries: Entry[];
   employers: Employer[];
   /** Re-reads entries and employers from the database. */
@@ -40,6 +57,8 @@ const Ctx = createContext<AppState | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => detectLanguage());
+  const [user, setUser] = useState<User | null>(null);
+  const [users, setUsers] = useState<User[]>([]);
   const [allEntries, setAllEntries] = useState<Entry[]>([]);
   const [allEmployers, setAllEmployers] = useState<Employer[]>([]);
   const [workerName, setWorkerNameState] = useState('');
@@ -60,11 +79,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
   const closeStatement = useCallback(() => setStatementFor(null), []);
 
-  const reload = useCallback(async () => {
-    const [e, m] = await Promise.all([listEntries(), listEmployers()]);
+  const loadForUser = useCallback(async (uid: string | undefined, totalUsers?: number) => {
+    if (!uid) {
+      setAllEntries([]);
+      setAllEmployers([]);
+      return;
+    }
+    const count = totalUsers ?? (await db.users.count());
+    if (count === 1) await adoptLegacyRecords(uid);
+    const [e, m] = await Promise.all([listEntries(uid), listEmployers(uid)]);
     setAllEntries(e);
     setAllEmployers(m);
   }, []);
+
+  const reload = useCallback(async () => {
+    const [active, allUsers] = await Promise.all([getActiveUser(), listUsers()]);
+    setUser(active);
+    setUsers(allUsers);
+    await loadForUser(active?.id, allUsers.length);
+  }, [loadForUser]);
 
   useEffect(() => {
     let alive = true;
@@ -76,18 +109,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
           db.settings.get('edgeMode'),
         ]);
         const [kp, uw] = await Promise.all([db.settings.get('keepProof'), db.settings.get('useWispr')]);
+        const [active, allUsers] = await Promise.all([getActiveUser(), listUsers()]);
         if (!alive) return;
         if (l && isLang(l.value)) setLangState(l.value);
         if (n && typeof n.value === 'string') setWorkerNameState(n.value);
+        else if (active) setWorkerNameState(active.name);
         if (g?.value === true) setEdgeModeState(true);
         if (kp?.value === false) setKeepProofState(false);
         if (uw?.value === false) setUseWisprState(false);
+        setUser(active);
+        setUsers(allUsers);
         // Demo mode was removed: drop any leftover sample rows it created earlier.
         type Flagged = { demo?: boolean };
         await db.entries.bulkDelete(await db.entries.filter((e) => (e as Flagged).demo === true).primaryKeys());
         await db.employers.bulkDelete(await db.employers.filter((e) => (e as Flagged).demo === true).primaryKeys());
         await db.clips.bulkDelete(await db.clips.filter((c) => (c as Flagged).demo === true).primaryKeys());
-        await reload();
+        await loadForUser(active?.id);
       } catch {
         // If IndexedDB is unavailable (e.g. private browsing), still open the UI instead of hanging on Loading.
       } finally {
@@ -97,17 +134,77 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => {
       alive = false;
     };
-  }, [reload]);
+  }, [loadForUser]);
+
+  const afterAuthSuccess = useCallback(
+    async (nextUser: User) => {
+      setUser(nextUser);
+      setWorkerNameState(nextUser.name);
+      setUsers(await listUsers());
+      setTabState('home');
+      setStatementFor(null);
+      await loadForUser(nextUser.id);
+    },
+    [loadForUser],
+  );
+
+  const loginOrCreate = useCallback(
+    async (input: { name: string; phone?: string; pin?: string }) => {
+      const res = await signInOrCreateUser(input);
+      if (res.ok) await afterAuthSuccess(res.user);
+      return res;
+    },
+    [afterAuthSuccess],
+  );
+
+  const loginSavedUser = useCallback(
+    async (userId: string, pin = '') => {
+      const res = await loginUserById(userId, pin);
+      if (res.ok) await afterAuthSuccess(res.user);
+      return res;
+    },
+    [afterAuthSuccess],
+  );
+
+  const logout = useCallback(async () => {
+    await logoutUser();
+    setUser(null);
+    setAllEntries([]);
+    setAllEmployers([]);
+    setTabState('home');
+    setStatementFor(null);
+    setUsers(await listUsers());
+  }, []);
+
+  const updatePin = useCallback(
+    async (pin: string) => {
+      if (!user) return { ok: false as const, error: 'not_found' as const };
+      const res = await setUserPin(user.id, pin);
+      if (res.ok) {
+        setUser(res.user);
+        setUsers(await listUsers());
+      }
+      return res;
+    },
+    [user],
+  );
 
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
     void db.settings.put({ key: 'language', value: l });
   }, []);
 
-  const setWorkerName = useCallback((name: string) => {
-    setWorkerNameState(name);
-    void db.settings.put({ key: 'workerName', value: name });
-  }, []);
+  const setWorkerName = useCallback(
+    (name: string) => {
+      setWorkerNameState(name);
+      void db.settings.put({ key: 'workerName', value: name });
+      if (user) {
+        const clean = name.trim();
+        if (clean) void db.users.update(user.id, { name: clean }).then(() => setUser((u) => (u ? { ...u, name: clean } : u)));
+      }
+    },
+    [user],
+  );
 
   const setKeepProof = useCallback((on: boolean) => {
     setKeepProofState(on);
@@ -128,6 +225,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       lang,
       setLang,
       t: uiText(lang),
+      user,
+      users,
+      loginOrCreate,
+      loginSavedUser,
+      logout,
+      updatePin,
       entries: allEntries,
       employers: allEmployers,
       reload,
@@ -146,7 +249,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       useWispr,
       setUseWispr,
     }),
-    [keepProof, setKeepProof, useWispr, setUseWispr, lang, setLang, allEntries, allEmployers, reload, ready, workerName, setWorkerName, edgeMode, setEdgeMode, tab, setTab, statementFor, openStatement, closeStatement],
+    [user, users, loginOrCreate, loginSavedUser, logout, updatePin, keepProof, setKeepProof, useWispr, setUseWispr, lang, setLang, allEntries, allEmployers, reload, ready, workerName, setWorkerName, edgeMode, setEdgeMode, tab, setTab, statementFor, openStatement, closeStatement],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

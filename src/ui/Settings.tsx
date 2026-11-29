@@ -81,11 +81,30 @@ function RateRow({ id, name, rate }: { id: string; name: string; rate?: number }
 }
 
 export default function Settings() {
-  const { t, lang, setLang, workerName, setWorkerName, edgeMode, setEdgeMode, employers, entries, reload, keepProof, setKeepProof, useWispr, setUseWispr } =
-    useApp();
+  const {
+    t,
+    lang,
+    setLang,
+    user,
+    logout,
+    updatePin,
+    workerName,
+    setWorkerName,
+    edgeMode,
+    setEdgeMode,
+    employers,
+    entries,
+    reload,
+    keepProof,
+    setKeepProof,
+    useWispr,
+    setUseWispr,
+  } = useApp();
   const [wispr, setWispr] = useState<'checking' | 'ok' | 'missing'>('checking');
   const [sarvamVoice, setSarvamVoice] = useState<'checking' | 'ok' | 'missing'>('checking');
   const [sampleLoaded, setSampleLoaded] = useState(false);
+  const [pinInput, setPinInput] = useState('');
+  const [pinMsg, setPinMsg] = useState('');
 
   useEffect(() => {
     let alive = true;
@@ -119,6 +138,56 @@ export default function Settings() {
 
   return (
     <div className="flex flex-col gap-4">
+      {user && (
+        <Card title={t.accountTitle}>
+          <div className="well flex items-center gap-3 p-3">
+            <Avatar name={user.name} size="h-11 w-11 text-lg" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-base font-extrabold text-[#F5F3FA]">{user.name}</p>
+              <p className="text-xs text-[#9E97B5]">
+                {user.phone ? `${user.phone} · ` : ''}
+                {user.pinHash ? `🔒 ${t.pinLockedLabel}` : t.pinNoneLabel}
+              </p>
+            </div>
+            <button type="button" onClick={() => void logout()} className="btn btn-ghost h-10 px-3 text-xs">
+              {t.logoutBtn}
+            </button>
+          </div>
+          <div className="flex items-center gap-2">
+            <input
+              type="password"
+              inputMode="numeric"
+              maxLength={4}
+              value={pinInput}
+              onChange={(ev) => {
+                setPinMsg('');
+                setPinInput(ev.target.value.replace(/\D/g, '').slice(0, 4));
+              }}
+              placeholder={t.setPinLabel}
+              aria-label={t.setPinLabel}
+              className="input h-11 flex-1 text-sm font-semibold"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                void updatePin(pinInput).then((res) => {
+                  if (res.ok) {
+                    setPinInput('');
+                    setPinMsg(t.pinSavedNotice);
+                  } else {
+                    setPinMsg(t.loginErrInvalidPin);
+                  }
+                });
+              }}
+              className="btn btn-primary h-11 px-4 text-xs"
+            >
+              {t.save}
+            </button>
+          </div>
+          {pinMsg && <p role="status" className="text-xs font-semibold text-[#6EE7A8]">{pinMsg}</p>}
+        </Card>
+      )}
+
       <Card title={t.language}>
         <p className="text-sm text-[#ABA5BD]">{t.languageHelp}</p>
         <div className="grid grid-cols-1 gap-2">
@@ -237,7 +306,7 @@ export default function Settings() {
           <button
             type="button"
             onClick={() => {
-              void seedSampleLedger().then(async () => {
+              void seedSampleLedger(user?.id).then(async () => {
                 await reload();
                 setSampleLoaded(true);
               });

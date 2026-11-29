@@ -127,7 +127,7 @@ describe('saving', () => {
   it('saves directly once all fields are clear', () => {
     const { last } = run([heard('The contractor gave me 1000 rupees advance'), heard('Ramesh')]);
     expect(last.state.phase).toBe('SAVED');
-    expect(last.speak).toBe(m.saved);
+    expect(last.speak).toBe(m.savedDetail('advance', 'Ramesh', 1000, 1));
     expect(last.save).toMatchObject<Partial<Entry>>({
       employerId: 'r1',
       type: 'advance',

@@ -43,6 +43,7 @@ vi.mock('../src/voice/engine', () => ({
 }));
 
 import App from '../src/App';
+import { signInOrCreateUser } from '../src/db/auth';
 import { db, listEntries, getClip } from '../src/db/db';
 
 const w = window as unknown as Record<string, unknown>;
@@ -74,6 +75,8 @@ beforeEach(async () => {
   await db.employers.clear();
   await db.settings.clear();
   await db.clips.clear();
+  await db.users.clear();
+  await signInOrCreateUser({ name: 'Worker' });
   Object.assign(h, { canRecord: true, wispr: true, transcripts: [], takes: 0, session: null, cancelled: false, transcribeCalls: 0 });
   MockRecognition.queue = [];
   MockRecognition.starts = 0;

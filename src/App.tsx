@@ -5,6 +5,7 @@ import { AppProvider, useApp, type Tab } from './ui/AppContext';
 import Employers from './ui/Employers';
 import Home from './ui/Home';
 import Ledger from './ui/Ledger';
+import LoginScreen from './ui/LoginScreen';
 import Payments from './ui/Payments';
 import Settings from './ui/Settings';
 import Statement from './ui/Statement';
@@ -71,14 +72,14 @@ function TabIcon({ id, active }: { id: Tab; active?: boolean }) {
 }
 
 function Header() {
-  const { lang, setLang, setTab } = useApp();
+  const { t, lang, setLang, setTab, user, logout } = useApp();
   return (
     <header className="no-print flex items-center justify-between gap-2 px-3 pb-2 pt-3.5">
       <button type="button" aria-label="BoliHisab Home" onClick={() => setTab('home')} className="rounded-full transition active:scale-95">
         <BrandMark />
       </button>
 
-      <div className="glass flex min-w-0 items-center gap-2 rounded-full px-3.5 py-1.5">
+      <div className="glass flex min-w-0 items-center gap-2 rounded-full px-3 py-1.5">
         <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/[0.06]">
           <span className="h-2 w-2 rounded-full bg-[#6EE7A8] shadow-[0_0_10px_2px_rgba(110,231,168,0.85)]" />
         </span>
@@ -86,6 +87,18 @@ function Header() {
           <h1 className="truncate text-[14px] font-extrabold tracking-tight text-white">BoliHisab</h1>
           <p className="truncate text-[10px] font-semibold tracking-wide text-[#9E97B5]">Voice Khata</p>
         </div>
+        {user && (
+          <button
+            type="button"
+            aria-label={t.switchAccount}
+            title={t.switchAccount}
+            onClick={() => void logout()}
+            className="ml-1 flex max-w-[6.5rem] items-center gap-1 rounded-full border border-white/15 bg-white/[0.08] px-2.5 py-1 text-[11px] font-bold text-[#F5F3FA] transition hover:bg-white/15"
+          >
+            <span aria-hidden="true">👤</span>
+            <span className="truncate">{user.name}</span>
+          </button>
+        )}
       </div>
 
       <div role="group" aria-label="Language" className="glass flex shrink-0 gap-0.5 rounded-full p-1">
@@ -121,7 +134,7 @@ function Loading() {
 }
 
 function Shell() {
-  const { t, ready, tab, setTab, statementFor, openStatement, closeStatement } = useApp();
+  const { t, ready, user, tab, setTab, statementFor, openStatement, closeStatement } = useApp();
   const tabs: { id: Tab; label: string }[] = [
     { id: 'home', label: t.navHome },
     { id: 'ledger', label: t.navLedger },
@@ -130,6 +143,17 @@ function Shell() {
     { id: 'settings', label: t.navSettings },
   ];
   const isHome = ready && tab === 'home';
+
+  if (ready && !user) {
+    return (
+      <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-md flex-col">
+        <Header />
+        <main className="flex flex-1 flex-col">
+          <LoginScreen />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-md flex-col">

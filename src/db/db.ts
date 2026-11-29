@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { Employer, Entry } from '../domain/types';
+import type { Employer, Entry, User } from '../domain/types';
 
 export interface SettingRow {
   key: string;
@@ -20,6 +20,7 @@ class BoliDB extends Dexie {
   employers!: Table<Employer, string>;
   settings!: Table<SettingRow, string>;
   clips!: Table<Clip, string>;
+  users!: Table<User, string>;
 
   constructor() {
     super('bolihisab');
@@ -35,6 +36,14 @@ class BoliDB extends Dexie {
       settings: 'key',
       clips: 'id',
     });
+    // v3: simple per-user profiles isolating each worker's khata on a shared phone.
+    this.version(3).stores({
+      entries: 'id, userId, employerId, date, clipId',
+      employers: 'id, userId, name',
+      settings: 'key',
+      clips: 'id',
+      users: 'id, name',
+    });
   }
 }
 
@@ -46,21 +55,22 @@ export async function addEntry(e: Entry): Promise<void> {
   await db.entries.put(e);
 }
 
-export async function listEntries(): Promise<Entry[]> {
-  return db.entries.toArray();
+export async function listEntries(userId?: string): Promise<Entry[]> {
+  if (!userId) return db.entries.toArray();
+  return db.entries.where('userId').equals(userId).toArray();
 }
 
-export async function listEmployers(): Promise<Employer[]> {
-  return db.employers.toArray();
+export async function listEmployers(userId?: string): Promise<Employer[]> {
+  if (!userId) return db.employers.toArray();
+  return db.employers.where('userId').equals(userId).toArray();
 }
 
-export async function findOrCreateEmployer(name: string): Promise<Employer> {
+export async function findOrCreateEmployer(name: string, userId?: string): Promise<Employer> {
   const clean = name.trim();
-  const existing = (await db.employers.toArray()).find(
-    (e) => e.name.toLowerCase() === clean.toLowerCase(),
-  );
+  const pool = await listEmployers(userId);
+  const existing = pool.find((e) => e.name.toLowerCase() === clean.toLowerCase());
   if (existing) return existing;
-  const created: Employer = { id: newId(), name: clean };
+  const created: Employer = { id: newId(), name: clean, ...(userId ? { userId } : {}) };
   await db.employers.put(created);
   return created;
 }

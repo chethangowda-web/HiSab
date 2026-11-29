@@ -1,8 +1,18 @@
 export type Lang = 'en-IN' | 'hi-IN' | 'kn-IN';
 export type EntryType = 'work' | 'overtime' | 'advance' | 'payment';
 
+export interface User {
+  id: string;
+  name: string;
+  phone?: string;
+  /** Hashed 4-digit PIN when set for privacy on a shared phone. */
+  pinHash?: string;
+  createdAt: number;
+}
+
 export interface Entry {
   id: string;
+  userId?: string;
   employerId: string;
   type: EntryType;
   /** Integer INR. */
@@ -20,6 +30,7 @@ export interface Entry {
 
 export interface Employer {
   id: string;
+  userId?: string;
   name: string;
   dailyRate?: number;
   overtimeRate?: number;

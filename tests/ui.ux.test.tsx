@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import App from '../src/App';
 import { db, listEntries, addEntry } from '../src/db/db';
+import { signInOrCreateUser } from '../src/db/auth';
 import { seedSampleLedger } from '../src/db/seed';
 import { localISODate } from '../src/domain/dates';
 import type { Entry } from '../src/domain/types';
@@ -11,6 +12,8 @@ beforeEach(async () => {
   await db.entries.clear();
   await db.employers.clear();
   await db.settings.clear();
+  await db.users.clear();
+  await signInOrCreateUser({ name: 'Worker' });
 });
 afterEach(() => vi.restoreAllMocks());
 
